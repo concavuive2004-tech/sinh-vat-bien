@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khám Phá Đại Dương Xanh - Bách Khoa Sinh Vật Biển</title>
+    <style>
+        /* ====================================================================
+           1. THIẾT LẬP MÀU SẮC & BỐ CỤC CHUNG (TONE XANH DƯƠNG - XANH BIỂN)
+           ==================================================================== */
+        :root {
+            --deep-ocean: #06283d;      /* Xanh đại dương sâu */
+            --ocean-blue: #1363df;      /* Xanh biển chủ đạo */
+            --aqua-teal: #47b5ff;       /* Xanh ngọc sáng */
+            --sea-foam: #dff6ff;        /* Xanh bọt biển nhạt */
+            --white: #ffffff;
+            --text-dark: #102a43;
+            --text-muted: #486581;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: linear-gradient(180deg, var(--sea-foam) 0%, #bce6ff 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding-bottom: 50px;
+        }
+
+        /* ====================================================================
+           2. PHẦN ĐẦU TRANG (HEADER) & THANH TÌM KIẾM
+           ==================================================================== */
+        header {
+            background: linear-gradient(135deg, var(--deep-ocean) 0%, var(--ocean-blue) 100%);
+            color: var(--white);
+            text-align: center;
+            padding: 45px 20px 55px;
+            border-bottom-left-radius: 32px;
+            border-bottom-right-radius: 32px;
+            box-shadow: 0 8px 24px rgba(6, 40, 61, 0.2);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            font-size: 1rem;
+            color: var(--sea-foam);
+            max-width: 600px;
+            margin: 0 auto 24px;
+            line-height: 1.5;
+        }
+
+        .search-box {
+            max-width: 440px;
+            margin: 0 auto;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 13px 20px;
+            border-radius: 999px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.95);
+            font-size: 0.95rem;
+            color: var(--deep-ocean);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--aqua-teal);
+            box-shadow: 0 0 0 4px rgba(71, 181, 255, 0.35);
+        }
+
+        /* ====================================================================
+           3. LƯỚI THẺ SINH VẬT BIỂN (CARDS GRID)
+           ==================================================================== */
+        .container {
+            max-width: 1040px;
+            margin: -25px auto 0;
+            padding: 0 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            box-shadow: 0 6px 18px rgba(19, 99, 223, 0.1);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: var(--aqua-teal);
+            box-shadow: 0 12px 26px rgba(19, 99, 223, 0.2);
+        }
+
+        .illustration-box {
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(180deg, #e6f7ff 0%, #bae7ff 100%);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .illustration-box svg {
+            width: 120px;
+            height: 120px;
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            color: var(--deep-ocean);
+            margin-bottom: 6px;
+        }
+
+        .card .tag {
+            display: inline-block;
+            background: var(--sea-foam);
+            color: var(--ocean-blue);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* ====================================================================
+           4. HỘP THOẠI CHI TIẾT KHI NHẤN VÀO SINH VẬT (MODAL)
+           ==================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 40, 61, 0.65);
+            backdrop-filter: blur(4px);
+            display: none; /* Mặc định ẩn, chỉ hiện khi nhấn vào thẻ */
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 24px;
+            max-width: 500px;
+            width: 100%;
+            padding: 28px;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            animation: popUp 0.25s ease-out;
+        }
+
+        @keyframes popUp {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: var(--sea-foam);
+            color: var(--deep-ocean);
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover {
+            background: var(--aqua-teal);
+            color: var(--white);
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .modal-header .illustration-box {
+            height: 160px;
+            margin-bottom: 14px;
+        }
+
+        .modal-header h2 {
+            color: var(--deep-ocean);
+            font-size: 1.5rem;
+            margin-bottom: 6px;
+        }
+
+        .info-block {
+            background: #f0f9ff;
+            border-left: 4px solid var(--ocean-blue);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .info-block strong {
+            display: block;
+            color: var(--ocean-blue);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .info-block p {
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            line-height: 1.55;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--deep-ocean);
+            font-weight: 500;
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PHẦN ĐẦU TRANG -->
+    <header>
+        <h1>🌊 Khám Phá Sinh Vật Biển</h1>
+        <p>Nhấn vào bất kỳ loài sinh vật nào bên dưới để khám phá những bí mật thú vị dưới lòng đại dương qua cách giải thích gần gũi nhất!</p>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Tìm tên loài sinh vật (ví dụ: Cá heo, Sứa, Rùa...)">
+        </div>
+    </header>
+
+    <!-- KHU VỰC HIỂN THỊ DANH SÁCH THẺ SINH VẬT -->
+    <main class="container">
+        <div class="grid" id="creatureGrid"></div>
+    </main>
+
+    <!-- HỘP THOẠI HIỂN THỊ THÔNG TIN CHI TIẾT KHI NHẤN VÀO -->
+    <div class="modal-backdrop" id="detailModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeModalBtn" title="Đóng">✕</button>
+            <div class="modal-header">
+                <div class="illustration-box" id="modalIllustration"></div>
+                <h2 id="modalName">Tên loài</h2>
+                <span class="tag" id="modalHabitat">Môi trường sống</span>
+            </div>
+            <div class="info-block">
+                <strong>💡 Giải thích dễ hiểu</strong>
+                <p id="modalDescription"></p>
+            </div>
+            <div class="info-block">
+                <strong>✨ Điểm thú vị ít ai biết</strong>
+                <p id="modalFunFact"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====================================================================
+        // 1. KHO DỮ LIỆU SINH VẬT BIỂN (MẢNG CÁC OBJECT)
+        // 👉 Mỗi ngày muốn thêm loài mới, bạn chỉ cần copy 1 khối { ... }
+        //    dán xuống cuối danh sách này và sửa lại nội dung!
+        // ====================================================================
+        const seaCreatures = [
+            {
+                id: 1,
+                name: "Cá Heo Mũi Chai",
+                habitat: "Vùng biển ấm & ôn đới",
+                shortHint: "Nhấn để xem cách cá heo 'nhìn' bằng âm thanh",
+                description: "Cá heo không phải là cá mà là động vật có vú giống con người, nên chúng phải ngoi lên mặt nước để hít thở không khí. Chúng sống theo bầy đàn và giao tiếp với nhau bằng những tiếng huýt sáo riêng biệt như gọi tên nhau.",
+                funFact: "Cá heo có 'siêu năng lực' định vị bằng tiếng vang: chúng phát ra sóng âm dội vào vật thể rồi nghe tiếng vọng lại để biết chính xác hình dáng và khoảng cách của con mồi, ngay cả trong nước đục.",
+                svg: `<svg viewBox="0 0 120 120">
+                        <path d="M20,70 Q45,30 85,55 Q100,62 110,58 Q98,70 85,72 Q65,85 35,80 L15,92 L22,76 Z" fill="#1363df"/>
+                        <path d="M55,46 L65,28 L72,48 Z" fill="#06283d"/>
+                        <path d="M35,78 Q60,82 82,70 Q62,74 35,78 Z" fill="#dff6ff"/>
+                        <circle cx="84" cy="61" r="3" fill="#ffffff"/>
+                        <circle cx="85" cy="61" r="1.5" fill="#06283d"/>
+                      </svg>`
+            },
+            {
+                id: 2,
+                name: "Rùa Biển Xanh",
+                habitat: "Vùng biển nhiệt đới & cận nhiệt đới",
+                shortHint: "Nhấn để xem chiếc la bàn tự nhiên của rùa biển",
+                description: "Rùa biển là những nhà du hành bền bỉ của đại dương với bốn chiếc chân biến thành mái chèo khỏe khoắn. Khác với rùa cạn, rùa biển không thể rụt đầu vào mai nhưng bù lại chúng bơi cực kỳ uyển chuyển.",
+                funFact: "Rùa biển cái có trí nhớ định vị như gắn GPS: sau hàng chục năm bơi đi khắp đại dương, chúng vẫn tìm về đúng bãi biển nơi mình từng nở ra để đẻ trứng.",
+                svg: `<svg viewBox="0 0 120 120">
+                        <ellipse cx="32" cy="48" rx="14" ry="7" transform="rotate(-30 32 48)" fill="#2b9348"/>
+                        <ellipse cx="88" cy="48" rx="14" ry="7" transform="rotate(30 88 48)" fill="#2b9348"/>
+                        <ellipse cx="38" cy="84" rx="11" ry="6" transform="rotate(35 38 84)" fill="#2b9348"/>
+                        <ellipse cx="82" cy="84" rx="11" ry="6" transform="rotate(-35 82 84)" fill="#2b9348"/>
+                        <circle cx="60" cy="30" r="10" fill="#55a630"/>
+                        <circle cx="56" cy="27" r="2" fill="#06283d"/>
+                        <circle cx="64" cy="27" r="2" fill="#06283d"/>
+                        <ellipse cx="60" cy="64" rx="26" ry="30" fill="#007f5f"/>
+                        <ellipse cx="60" cy="64" rx="18" ry="22" fill="#55a630" stroke="#dff6ff" stroke-width="2"/>
+                      </svg>`
+            },
+            {
+                id: 3,
+                name: "Sứa Mặt Trăng",
+                habitat: "Các vùng biển gần bờ trên toàn cầu",
+                shortHint: "Nhấn để khám phá sinh vật 95% là nước",
+                description: "Sứa không có não, không có tim và cũng chẳng có xương. Cơ thể trong suốt như chiếc dù mềm mại của chúng được cấu tạo từ khoảng 95% là nước, trôi nổi nhẹ nhàng theo dòng hải lưu.",
+                funFact: "Một số loài sứa biển sâu có khả năng phát quang sinh học — tự phát sáng lấp lánh trong bóng tối để đánh lạc hướng kẻ săn mồi.",
+                svg: `<svg viewBox="0 0 120 120">
+                        <path d="M28,58 C28,25 92,25 92,58 Z" fill="#47b5ff" opacity="0.85"/>
+                        <path d="M35,55 C35,34 85,34 85,55 Z" fill="#dff6ff" opacity="0.6"/>
+                        <path d="M40,58 Q35,80 42,98" stroke="#1363df" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M53,58 Q58,82 52,102" stroke="#1363df" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M67,58 Q62,82 68,102" stroke="#1363df" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M80,58 Q85,80 78,98" stroke="#1363df" stroke-width="3" fill="none" stroke-linecap="round"/>
+                      </svg>`
+            },
+            {
+                id: 4,
+                name: "Bạch Tuộc",
+                habitat: "Rạn san hô & đáy biển đá",
+                shortHint: "Nhấn để biết vì sao bạch tuộc có tới 3 trái tim",
+                description: "Bạch tuộc là 'bậc thầy ngụy trang' thông minh bậc nhất dưới đáy biển. Vì không có xương sống, chúng có thể chui lọt qua những khe đá cực nhỏ chỉ cần vừa với chiếc mỏ cứng của mình.",
+                funFact: "Bạch tuộc có tới 3 trái tim và máu màu xanh dương! Hai trái tim dùng để bơm máu qua mang, trái tim còn lại bơm máu đi nuôi toàn bộ cơ thể.",
+                svg: `<svg viewBox="0 0 120 120">
+                        <circle cx="60" cy="46" r="24" fill="#ff6b6b"/>
+                        <path d="M40,64 Q25,85 32,98" stroke="#ff6b6b" stroke-width="7" fill="none" stroke-linecap="round"/>
+                        <path d="M52,68 Q45,90 50,104" stroke="#ff6b6b" stroke-width="7" fill="none" stroke-linecap="round"/>
+                        <path d="M68,68 Q75,90 70,104" stroke="#ff6b6b" stroke-width="7" fill="none" stroke-linecap="round"/>
+                        <path d="M80,64 Q95,85 88,98" stroke="#ff6b6b" stroke-width="7" fill="none" stroke-linecap="round"/>
+                        <circle cx="52" cy="48" r="3.5" fill="#ffffff"/>
+                        <circle cx="68" cy="48" r="3.5" fill="#ffffff"/>
+                        <circle cx="52" cy="48" r="1.8" fill="#06283d"/>
+                        <circle cx="68" cy="48" r="1.8" fill="#06283d"/>
+                      </svg>`
+            },
+            {
+                id: 5,
+                name: "Cá Voi Lưng Gù",
+                habitat: "Khắp các đại dương lớn",
+                shortHint: "Nhấn để nghe câu chuyện về 'ca sĩ' của đại dương",
+                description: "Dù nặng tới 30–40 tấn (bằng khoảng 5–6 con voi châu Phi cộng lại), cá voi lưng gù lại nổi tiếng với những cú nhảy tung mình lên khỏi mặt nước vô cùng ngoạn mục.",
+                funFact: "Cá voi lưng gù đực có thể hát những bản 'tình ca' dưới nước kéo dài hàng chục phút, âm thanh vang xa hàng trăm km dưới đại dương.",
+                svg: `<svg viewBox="0 0 120 120">
+                        <path d="M18,65 Q40,35 90,50 Q105,55 105,68 Q95,82 55,80 Q32,78 18,65 Z" fill="#06283d"/>
+                        <path d="M18,65 L6,50 L12,66 L6,82 Z" fill="#06283d"/>
+                        <path d="M45,74 Q75,80 98,68 Q78,84 45,74 Z" fill="#47b5ff"/>
+                        <path d="M62,72 L48,96 L68,76 Z" fill="#1363df"/>
+                        <circle cx="88" cy="59" r="2.5" fill="#ffffff"/>
+                      </svg>`
+            },
+            {
+                id: 6,
+                name: "Cá Hề (Nemo)",
+                habitat: "Rạn san hô vùng biển ấm",
+                shortHint: "Nhấn để xem tình bạn kỳ lạ giữa cá hề và hải quỳ",
+                description: "Cá hề nổi bật với bộ áo màu cam rực rỡ cùng 3 sọc trắng viền đen. Chúng sống quấn quýt bên trong những xúc tu của hải quỳ biển để tránh kẻ thù.",
+                funFact: "Hải quỳ có nọc độc làm tê liệt hầu hết các loài cá khác, nhưng da cá hề có lớp chất nhầy đặc biệt bảo vệ nên chúng sống chung cực kỳ bình yên.",
+                svg: `<svg viewBox="0 0 120 120">
+                        <ellipse cx="62" cy="60" rx="30" ry="20" fill="#ff7b00"/>
+                        <polygon points="32,60 16,44 16,76" fill="#ff7b00"/>
+                        <path d="M52,41 Q48,60 52,79" stroke="#ffffff" stroke-width="6" fill="none"/>
+                        <path d="M72,42 Q68,60 72,78" stroke="#ffffff" stroke-width="6" fill="none"/>
+                        <circle cx="81" cy="55" r="3" fill="#06283d"/>
+                      </svg>`
+            }
+        ];
+
+
+        // ====================================================================
+        // 2. LẤY CÁC THÀNH PHẦN GIAO DIỆN HTML (DOM ELEMENTS)
+        // ====================================================================
+        const creatureGrid = document.getElementById("creatureGrid");
+        const searchInput = document.getElementById("searchInput");
+        const detailModal = document.getElementById("detailModal");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+
+
+        // ====================================================================
+        // 3. HÀM HIỂN THỊ DANH SÁCH THẺ RA MÀN HÌNH
+        // ====================================================================
+        function renderCreatures(list) {
+            // Xóa nội dung cũ trước khi vẽ lại
+            creatureGrid.innerHTML = "";
+
+            if (list.length === 0) {
+                creatureGrid.innerHTML = `<div class="empty-state">Không tìm thấy loài sinh vật biển nào phù hợp 🌊</div>`;
+                return;
+            }
+
+            // Duyệt qua từng sinh vật trong mảng để tạo thẻ
+            list.forEach(function(creature) {
+                const card = document.createElement("div");
+                card.className = "card";
+                card.innerHTML = `
+                    <div class="illustration-box">${creature.svg}</div>
+                    <h3>${creature.name}</h3>
+                    <span class="tag">${creature.habitat}</span>
+                    <p>${creature.shortHint}</p>
+                `;
+
+                // Khi người dùng nhấn vào thẻ -> mở hộp thoại thông tin loài đó
+                card.addEventListener("click", function() {
+                    openModal(creature);
+                });
+
+                creatureGrid.appendChild(card);
+            });
+        }
+
+
+        // ====================================================================
+        // 4. HÀM MỞ & ĐÓNG HỘP THOẠI CHI TIẾT
+        // ====================================================================
+        function openModal(creature) {
+            document.getElementById("modalIllustration").innerHTML = creature.svg;
+            document.getElementById("modalName").textContent = creature.name;
+            document.getElementById("modalHabitat").textContent = creature.habitat;
+            document.getElementById("modalDescription").textContent = creature.description;
+            document.getElementById("modalFunFact").textContent = creature.funFact;
+
+            detailModal.classList.add("active");
+        }
+
+        function closeModal() {
+            detailModal.classList.remove("active");
+        }
+
+        // Đóng khi bấm nút X hoặc bấm ra vùng tối bên ngoài hộp thoại
+        closeModalBtn.addEventListener("click", closeModal);
+        detailModal.addEventListener("click", function(event) {
+            if (event.target === detailModal) {
+                closeModal();
+            }
+        });
+
+
+        // ====================================================================
+        // 5. TÍNH NĂNG TÌM KIẾM NHANH (DÙNG FILTER VỪA HỌC!)
+        // ====================================================================
+        searchInput.addEventListener("input", function(event) {
+            const keyword = event.target.value.toLowerCase().trim();
+            const filtered = seaCreatures.filter(function(creature) {
+                return creature.name.toLowerCase().includes(keyword) ||
+                       creature.habitat.toLowerCase().includes(keyword);
+            });
+            renderCreatures(filtered);
+        });
+
+
+        // Khởi chạy hiển thị toàn bộ danh sách sinh vật khi mới mở trang
+        renderCreatures(seaCreatures);
+    </script>
+
+</body>
+</html>
